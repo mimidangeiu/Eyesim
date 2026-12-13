@@ -78,4 +78,37 @@ object GalleryCore {
             GalleryFilter.VIDEOS -> entries.filter { it.kind == MediaKind.VIDEO }
         }
     }
+
+    fun toggleSelection(selectedPaths: Set<String>, path: String): Set<String> {
+        return if (path in selectedPaths) {
+            selectedPaths - path
+        } else {
+            selectedPaths + path
+        }
+    }
+
+    fun selectAllPaths(entries: List<GalleryEntry>): Set<String> {
+        return entries.mapTo(LinkedHashSet(entries.size)) { it.file.absolutePath }
+    }
+
+    fun pruneSelection(selectedPaths: Set<String>, availableEntries: List<GalleryEntry>): Set<String> {
+        if (selectedPaths.isEmpty()) return emptySet()
+        val available = availableEntries.mapTo(HashSet(availableEntries.size)) { it.file.absolutePath }
+        return selectedPaths.filterTo(LinkedHashSet()) { it in available }
+    }
+
+    fun deleteEntries(entries: List<GalleryEntry>): Int {
+        var deletedCount = 0
+        entries.forEach { entry ->
+            val removed = entry.file.delete()
+            entry.humanCompanionFile?.delete()
+            entry.file.parentFile?.let { parent ->
+                File(parent, "$COLLAGE_PREFIX${entry.file.name}").delete()
+            }
+            if (removed || !entry.file.exists()) {
+                deletedCount++
+            }
+        }
+        return deletedCount
+    }
 }

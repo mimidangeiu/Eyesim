@@ -22,12 +22,17 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * 3-column grid adapter displaying captured session photos and videos with DiffUtil + LruCache.
+ * 3-column grid adapter displaying captured session photos and videos with DiffUtil, LruCache,
+ * and zero-flicker partial payload multi-selection.
  */
 class GalleryAdapter(
     private val scope: CoroutineScope,
-    private val onEntryClick: (GalleryEntry) -> Unit
+    private val onEntryClick: (GalleryEntry) -> Unit,
+    private val onEntryLongClick: (GalleryEntry) -> Unit
 ) : ListAdapter<GalleryEntry, GalleryAdapter.GalleryViewHolder>(DIFF_CALLBACK) {
+
+    private var selectionMode: Boolean = false
+    private var selectedPaths: Set<String> = emptySet()
 
     private val thumbCache = object : LruCache<String, Bitmap>(MAX_CACHE_BYTES) {
         override fun sizeOf(key: String, value: Bitmap): Int = value.byteCount
@@ -35,6 +40,15 @@ class GalleryAdapter(
 
     fun clearCache() {
         thumbCache.evictAll()
+    }
+
+    fun updateSelection(inSelectionMode: Boolean, selected: Set<String>) {
+        if (selectionMode == inSelectionMode && selectedPaths == selected) return
+        selectionMode = inSelectionMode
+        selectedPaths = selected
+        if (itemCount > 0) {
+            notifyItemRangeChanged(0, itemCount, PAYLOAD_SELECTION)
+        }
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): GalleryViewHolder {
@@ -48,6 +62,18 @@ class GalleryAdapter(
 
     override fun onBindViewHolder(holder: GalleryViewHolder, position: Int) {
         holder.bind(getItem(position))
+    }
+
+    override fun onBindViewHolder(
+        holder: GalleryViewHolder,
+        position: Int,
+        payloads: MutableList<Any>
+    ) {
+        if (payloads.contains(PAYLOAD_SELECTION)) {
+            holder.bindSelection(getItem(position))
+        } else {
+            super.onBindViewHolder(holder, position, payloads)
+        }
     }
 
     inner class GalleryViewHolder(
@@ -90,8 +116,39 @@ class GalleryAdapter(
                 }
             }
 
+            bindSelection(entry)
+
             binding.root.setOnClickListener {
                 onEntryClick(entry)
+            }
+            binding.root.setOnLongClickListener {
+                onEntryLongClick(entry)
+                true
+            }
+        }
+
+        fun bindSelection(entry: GalleryEntry) {
+            if (!selectionMode) {
+                binding.viewSelectionScrim.visibility = View.GONE
+                binding.ivSelectCheck.visibility = View.GONE
+                binding.ivGridThumb.scaleX = 1f
+                binding.ivGridThumb.scaleY = 1f
+                return
+            }
+            val isSelected = entry.file.absolutePath in selectedPaths
+            binding.ivSelectCheck.visibility = View.VISIBLE
+            if (isSelected) {
+                binding.viewSelectionScrim.visibility = View.VISIBLE
+                binding.ivSelectCheck.setBackgroundResource(R.drawable.bg_select_checked)
+                binding.ivSelectCheck.setImageResource(R.drawable.ic_check)
+                binding.ivGridThumb.scaleX = 0.94f
+                binding.ivGridThumb.scaleY = 0.94f
+            } else {
+                binding.viewSelectionScrim.visibility = View.GONE
+                binding.ivSelectCheck.setBackgroundResource(R.drawable.bg_select_unchecked)
+                binding.ivSelectCheck.setImageDrawable(null)
+                binding.ivGridThumb.scaleX = 1f
+                binding.ivGridThumb.scaleY = 1f
             }
         }
 
@@ -117,6 +174,7 @@ class GalleryAdapter(
 
     companion object {
         private const val MAX_CACHE_BYTES = 8 * 1024 * 1024 // 8 MB thumbnail cache
+        private const val PAYLOAD_SELECTION = "payload_selection"
 
         private val DIFF_CALLBACK = object : DiffUtil.ItemCallback<GalleryEntry>() {
             override fun areItemsTheSame(oldItem: GalleryEntry, newItem: GalleryEntry): Boolean {
