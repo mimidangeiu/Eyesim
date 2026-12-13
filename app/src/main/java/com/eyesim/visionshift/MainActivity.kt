@@ -69,6 +69,7 @@ import com.eyesim.visionshift.ui.chart.SnellenChartGenerator
 import com.eyesim.visionshift.ui.common.GlassEffectHelper
 import com.eyesim.visionshift.ui.gallery.GalleryCore
 import com.eyesim.visionshift.ui.gallery.GalleryFragment
+import com.eyesim.visionshift.ui.hunt.ColorHuntCore
 import com.eyesim.visionshift.ui.preview.PreviewFragment
 import com.eyesim.visionshift.ui.sheet.InfoSettingsBottomSheet
 import kotlinx.coroutines.Dispatchers
@@ -115,6 +116,17 @@ class MainActivity : AppCompatActivity() {
     private var currentSweepFraction: Float = 0.5f
     private var lastAppliedDigitalZoom: Float = 1.0f
     private var tooltipJob: Job? = null
+    private var isColorHuntActive: Boolean = false
+    private var isColorHuntPausedForSummary: Boolean = false
+    private var huntRoundIndex: Int = 0
+    private var huntScore: Int = 0
+    private var huntHits: Int = 0
+    private var huntRemainingSeconds: Int = ColorHuntCore.INITIAL_SECONDS
+    private var huntRestoreMode: VisionMode? = null
+    private var huntRestoreSlider: Float = 0f
+    private var huntTimerJob: Job? = null
+    private var huntAdvanceJob: Job? = null
+    private var lastHuntSamplePoint: Pair<Float, Float>? = null
 
     private val cameraPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -205,6 +217,8 @@ class MainActivity : AppCompatActivity() {
 
     override fun onDestroy() {
         tooltipJob?.cancel()
+        huntTimerJob?.cancel()
+        huntAdvanceJob?.cancel()
         splashDotsJob?.cancel()
         splashDotsJob = null
         splashProgressAnimator?.cancel()
@@ -396,10 +410,31 @@ class MainActivity : AppCompatActivity() {
         }
 
         binding.btnColorInspect.setOnClickListener {
+            if (isColorHuntActive) {
+                stopColorHunt()
+            }
             val willEnable = !viewModel.uiState.value.colorInspectEnabled
             viewModel.toggleColorInspect()
             if (willEnable) {
                 Toast.makeText(this, R.string.color_inspect_hint, Toast.LENGTH_SHORT).show()
+            }
+        }
+
+        binding.btnColorHunt.setOnClickListener {
+            if (isColorHuntActive) {
+                stopColorHunt()
+            } else {
+                startColorHunt()
+            }
+        }
+
+        binding.btnCloseColorHunt.setOnClickListener { stopColorHunt() }
+        binding.btnHuntDone.setOnClickListener { stopColorHunt() }
+        binding.btnHuntPlayAgain.setOnClickListener { startColorHunt(preserveRestore = true) }
+        binding.btnHuntSkip.setOnClickListener {
+            if (isColorHuntActive && !isColorHuntPausedForSummary) {
+                huntAdvanceJob?.cancel()
+                advanceHuntRound()
             }
         }
 
@@ -416,8 +451,12 @@ class MainActivity : AppCompatActivity() {
         }
 
         binding.targetOverlayView.onColorSampleTap = { nx, ny ->
-            binding.cameraGlSurfaceView.sampleColorAt(nx, ny) { res ->
-                viewModel.updateColorInspectResult(res)
+            if (isColorHuntActive) {
+                handleColorHuntTap(nx, ny)
+            } else {
+                binding.cameraGlSurfaceView.sampleColorAt(nx, ny) { res ->
+                    viewModel.updateColorInspectResult(res)
+                }
             }
         }
 
@@ -603,9 +642,16 @@ class MainActivity : AppCompatActivity() {
                         rightModeLabel = mode.displayName
                     )
                     val inspectRes = state.colorInspectResult
+                    val tapOverlayEnabled = state.colorInspectEnabled ||
+                        (isColorHuntActive && !isColorHuntPausedForSummary)
+                    val tapPoint = if (isColorHuntActive) {
+                        lastHuntSamplePoint
+                    } else {
+                        inspectRes?.let { Pair(it.normX, it.normY) }
+                    }
                     binding.targetOverlayView.setColorInspectState(
-                        enabled = state.colorInspectEnabled,
-                        samplePoint = inspectRes?.let { Pair(it.normX, it.normY) }
+                        enabled = tapOverlayEnabled,
+                        samplePoint = tapPoint
                     )
 
                     if (!isStatic) {
@@ -1218,6 +1264,159 @@ class MainActivity : AppCompatActivity() {
             humanName = result.humanName,
             simulatedName = result.simulatedName
         )
+    }
+
+    private fun startColorHunt(preserveRestore: Boolean = false) {
+        if (!preserveRestore && !isColorHuntActive) {
+            val current = viewModel.uiState.value
+            huntRestoreMode = current.activeMode
+            huntRestoreSlider = current.sliderValue
+        }
+        val stateNow = viewModel.uiState.value
+        if (stateNow.splitViewEnabled) {
+            viewModel.toggleSplitView()
+        }
+        if (stateNow.colorInspectEnabled) {
+            viewModel.toggleColorInspect()
+        }
+
+        huntTimerJob?.cancel()
+        huntAdvanceJob?.cancel()
+        isColorHuntActive = true
+        isColorHuntPausedForSummary = false
+        huntRoundIndex = 0
+        huntScore = 0
+        huntHits = 0
+        huntRemainingSeconds = ColorHuntCore.INITIAL_SECONDS
+        lastHuntSamplePoint = null
+
+        binding.btnColorHunt.setColorFilter(
+            ContextCompat.getColor(this, R.color.butter_yellow),
+            PorterDuff.Mode.MULTIPLY
+        )
+        binding.colorHuntCard.visibility = View.VISIBLE
+        binding.colorHuntPlayContainer.visibility = View.VISIBLE
+        binding.colorHuntSummaryContainer.visibility = View.GONE
+        binding.huntFeedbackRow.visibility = View.GONE
+
+        bindCurrentHuntRound()
+
+        huntTimerJob = lifecycleScope.launch {
+            while (isColorHuntActive && !isColorHuntPausedForSummary && huntRemainingSeconds > 0) {
+                delay(1000L)
+                if (!isColorHuntActive || isColorHuntPausedForSummary) break
+                huntRemainingSeconds = (huntRemainingSeconds - 1).coerceAtLeast(0)
+                binding.tvHuntTimer.text = getString(R.string.hunt_time_format, huntRemainingSeconds)
+                if (huntRemainingSeconds <= 0) {
+                    showColorHuntSummary()
+                }
+            }
+        }
+    }
+
+    private fun bindCurrentHuntRound() {
+        val round = ColorHuntCore.rounds.getOrNull(huntRoundIndex) ?: run {
+            showColorHuntSummary()
+            return
+        }
+        lastHuntSamplePoint = null
+        binding.targetOverlayView.setColorInspectState(enabled = true, samplePoint = null)
+        binding.tvHuntRound.text = "${getString(R.string.hunt_badge)} • ${
+            getString(R.string.hunt_round_format, round.number, ColorHuntCore.rounds.size)
+        }"
+        binding.tvHuntScore.text = getString(R.string.hunt_score_format, huntScore)
+        binding.tvHuntTimer.text = getString(R.string.hunt_time_format, huntRemainingSeconds)
+        binding.tvHuntPrompt.text = getString(R.string.hunt_find_format, round.target.displayName)
+        binding.tvHuntLensInfo.text = getString(R.string.hunt_lens_format, round.lensLabel)
+        applySwatchColor(binding.viewHuntTargetSwatch, round.target.swatchColor)
+        binding.huntFeedbackRow.visibility = View.GONE
+
+        viewModel.selectMode(round.lensMode)
+        viewModel.updateSliderValue(round.lensSliderValue)
+    }
+
+    private fun handleColorHuntTap(nx: Float, ny: Float) {
+        if (!isColorHuntActive || isColorHuntPausedForSummary || huntAdvanceJob?.isActive == true) {
+            return
+        }
+        val round = ColorHuntCore.rounds.getOrNull(huntRoundIndex) ?: return
+        lastHuntSamplePoint = Pair(nx, ny)
+        binding.targetOverlayView.setColorInspectState(enabled = true, samplePoint = lastHuntSamplePoint)
+
+        binding.cameraGlSurfaceView.sampleColorAt(nx, ny) { sample ->
+            if (!isColorHuntActive || isColorHuntPausedForSummary || sample == null) return@sampleColorAt
+            val feedback = ColorHuntCore.evaluateTap(round, sample, huntRemainingSeconds)
+            binding.huntFeedbackRow.visibility = View.VISIBLE
+            applySwatchColor(binding.viewHuntTapHuman, feedback.humanRgb)
+            applySwatchColor(binding.viewHuntTapSim, feedback.simulatedRgb)
+            binding.tvHuntFeedbackHeadline.text = feedback.headline
+            binding.tvHuntFeedbackHeadline.setTextColor(
+                ContextCompat.getColor(
+                    this,
+                    if (feedback.isHit) R.color.ink_primary else R.color.signal_crimson
+                )
+            )
+            binding.tvHuntFeedbackDetail.text = feedback.detail
+
+            if (feedback.isHit) {
+                huntScore += feedback.pointsEarned
+                huntHits++
+                huntRemainingSeconds += ColorHuntCore.HIT_TIME_BONUS_SECONDS
+                binding.tvHuntScore.text = getString(R.string.hunt_score_format, huntScore)
+                binding.tvHuntTimer.text = getString(R.string.hunt_time_format, huntRemainingSeconds)
+                huntAdvanceJob?.cancel()
+                huntAdvanceJob = lifecycleScope.launch {
+                    delay(1100L)
+                    if (isColorHuntActive && !isColorHuntPausedForSummary) {
+                        advanceHuntRound()
+                    }
+                }
+            }
+        }
+    }
+
+    private fun advanceHuntRound() {
+        if (huntRoundIndex < ColorHuntCore.rounds.lastIndex) {
+            huntRoundIndex++
+            bindCurrentHuntRound()
+        } else {
+            showColorHuntSummary()
+        }
+    }
+
+    private fun showColorHuntSummary() {
+        huntTimerJob?.cancel()
+        huntAdvanceJob?.cancel()
+        isColorHuntPausedForSummary = true
+        lastHuntSamplePoint = null
+        binding.targetOverlayView.setColorInspectState(enabled = false, samplePoint = null)
+        binding.colorHuntPlayContainer.visibility = View.GONE
+        binding.colorHuntSummaryContainer.visibility = View.VISIBLE
+        binding.tvHuntSummaryTitle.text =
+            ColorHuntCore.summaryHeadline(huntHits, ColorHuntCore.rounds.size)
+        binding.tvHuntSummaryDetail.text =
+            getString(R.string.hunt_summary_score_format, huntScore)
+    }
+
+    private fun stopColorHunt() {
+        huntTimerJob?.cancel()
+        huntAdvanceJob?.cancel()
+        isColorHuntActive = false
+        isColorHuntPausedForSummary = false
+        lastHuntSamplePoint = null
+        binding.colorHuntCard.visibility = View.GONE
+        binding.btnColorHunt.clearColorFilter()
+        binding.targetOverlayView.setColorInspectState(
+            enabled = viewModel.uiState.value.colorInspectEnabled,
+            samplePoint = null
+        )
+        huntRestoreMode?.let { prevMode ->
+            viewModel.selectMode(prevMode)
+            if (prevMode.hasSlider) {
+                viewModel.updateSliderValue(huntRestoreSlider)
+            }
+        }
+        huntRestoreMode = null
     }
 
     private fun applySwatchColor(view: View, rgbColor: Int) {

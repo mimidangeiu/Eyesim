@@ -8,6 +8,7 @@
     <string name="cd_split_view">Before and after split comparison</string>
     <string name="cd_color_inspect">Live color inspector</string>
     <string name="cd_eye_chart">Snellen acuity eye chart</string>
+    <string name="cd_color_hunt">AR Color Hunt challenge</string>
     <string name="cd_import_photo">Import photo from gallery</string>
     <string name="cd_flash">Flash</string>
     <string name="cd_flip_camera">Switch camera</string>
@@ -98,4 +99,14 @@
     <string name="quiz_try_simulation">Try This Simulation Mode</string>
     <string name="quiz_explore_deutan">Explore Color Blind Mode (Deutan)</string>
     <string name="quiz_retake">Retake Test</string>
+    <string name="hunt_badge">AR COLOR HUNT</string>
+    <string name="hunt_round_format">Round %1$d/%2$d</string>
+    <string name="hunt_time_format">%1$ds</string>
+    <string name="hunt_score_format">%1$d pts</string>
+    <string name="hunt_find_format">Tap a real %1$s object</string>
+    <string name="hunt_lens_format">Viewing via %1$s</string>
+    <string name="hunt_skip">Skip</string>
+    <string name="hunt_play_again">Play Again</string>
+    <string name="hunt_done">Done</string>
+    <string name="hunt_summary_score_format">Final Score: %1$d pts • Notice how missing cones blend colors together!</string>
 </resources>

@@ -33,7 +33,7 @@
         android:id="@+id/topBar"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:paddingHorizontal="16dp"
+        android:paddingHorizontal="10dp"
         android:paddingTop="12dp"
         android:paddingBottom="8dp"
         app:layout_constraintEnd_toEndOf="parent"
@@ -42,11 +42,11 @@
 
         <ImageButton
             android:id="@+id/btnSettings"
-            android:layout_width="44dp"
-            android:layout_height="44dp"
+            android:layout_width="42dp"
+            android:layout_height="42dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/cd_settings"
-            android:padding="6dp"
+            android:padding="5dp"
             android:scaleType="fitCenter"
             android:src="@drawable/ic_settings"
             app:layout_constraintBottom_toBottomOf="parent"
@@ -57,11 +57,11 @@
 
         <ImageButton
             android:id="@+id/btnFlash"
-            android:layout_width="44dp"
-            android:layout_height="44dp"
+            android:layout_width="42dp"
+            android:layout_height="42dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/cd_flash"
-            android:padding="6dp"
+            android:padding="5dp"
             android:scaleType="fitCenter"
             android:src="@drawable/ic_flash_off"
             app:layout_constraintBottom_toBottomOf="parent"
@@ -71,11 +71,11 @@
 
         <ImageButton
             android:id="@+id/btnSplitView"
-            android:layout_width="44dp"
-            android:layout_height="44dp"
+            android:layout_width="42dp"
+            android:layout_height="42dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/cd_split_view"
-            android:padding="6dp"
+            android:padding="5dp"
             android:scaleType="fitCenter"
             android:src="@drawable/ic_split_view"
             app:layout_constraintBottom_toBottomOf="parent"
@@ -85,11 +85,11 @@
 
         <ImageButton
             android:id="@+id/btnColorInspect"
-            android:layout_width="44dp"
-            android:layout_height="44dp"
+            android:layout_width="42dp"
+            android:layout_height="42dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/cd_color_inspect"
-            android:padding="6dp"
+            android:padding="5dp"
             android:scaleType="fitCenter"
             android:src="@drawable/ic_eyedropper"
             app:layout_constraintBottom_toBottomOf="parent"
@@ -99,30 +99,44 @@
 
         <ImageButton
             android:id="@+id/btnEyeChart"
-            android:layout_width="44dp"
-            android:layout_height="44dp"
+            android:layout_width="42dp"
+            android:layout_height="42dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/cd_eye_chart"
-            android:padding="6dp"
+            android:padding="5dp"
             android:scaleType="fitCenter"
             android:src="@drawable/ic_eye_chart"
             app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toStartOf="@id/btnFlipCamera"
+            app:layout_constraintEnd_toStartOf="@id/btnColorHunt"
             app:layout_constraintStart_toEndOf="@id/btnColorInspect"
             app:layout_constraintTop_toTopOf="parent" />
 
         <ImageButton
+            android:id="@+id/btnColorHunt"
+            android:layout_width="42dp"
+            android:layout_height="42dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/cd_color_hunt"
+            android:padding="5dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_color_hunt"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toStartOf="@id/btnFlipCamera"
+            app:layout_constraintStart_toEndOf="@id/btnEyeChart"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <ImageButton
             android:id="@+id/btnFlipCamera"
-            android:layout_width="44dp"
-            android:layout_height="44dp"
+            android:layout_width="42dp"
+            android:layout_height="42dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/cd_flip_camera"
-            android:padding="6dp"
+            android:padding="5dp"
             android:scaleType="fitCenter"
             android:src="@drawable/ic_flip_camera"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toEndOf="@id/btnEyeChart"
+            app:layout_constraintStart_toEndOf="@id/btnColorHunt"
             app:layout_constraintTop_toTopOf="parent" />
     </androidx.constraintlayout.widget.ConstraintLayout>
 
@@ -193,6 +207,260 @@
             android:textStyle="bold"
             android:visibility="gone"
             tools:visibility="visible" />
+    </LinearLayout>
+
+    <!-- AR Color Hunt Interactive Challenge Card -->
+    <LinearLayout
+        android:id="@+id/colorHuntCard"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="18dp"
+        android:layout_marginTop="4dp"
+        android:background="@drawable/bg_glass_hud_card"
+        android:elevation="4dp"
+        android:orientation="vertical"
+        android:paddingHorizontal="16dp"
+        android:paddingVertical="14dp"
+        android:visibility="gone"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/topPillsContainer"
+        tools:visibility="visible">
+
+        <LinearLayout
+            android:id="@+id/colorHuntPlayContainer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/tvHuntRound"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:fontFeatureSettings="tnum"
+                    android:textColor="@color/ink_secondary"
+                    android:textSize="12sp"
+                    android:textStyle="bold"
+                    tools:text="AR COLOR HUNT • Round 1/5" />
+
+                <TextView
+                    android:id="@+id/tvHuntScore"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="10dp"
+                    android:fontFeatureSettings="tnum"
+                    android:textColor="@color/ink_primary"
+                    android:textSize="12sp"
+                    android:textStyle="bold"
+                    tools:text="160 pts" />
+
+                <TextView
+                    android:id="@+id/tvHuntTimer"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="8dp"
+                    android:background="@drawable/bg_butter_badge"
+                    android:fontFeatureSettings="tnum"
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="3dp"
+                    android:textColor="@color/ink_primary"
+                    android:textSize="12sp"
+                    android:textStyle="bold"
+                    tools:text="32s" />
+
+                <ImageButton
+                    android:id="@+id/btnCloseColorHunt"
+                    android:layout_width="28dp"
+                    android:layout_height="28dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/cd_close"
+                    android:padding="4dp"
+                    android:scaleType="centerInside"
+                    android:src="@drawable/ic_close" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <View
+                    android:id="@+id/viewHuntTargetSwatch"
+                    android:layout_width="26dp"
+                    android:layout_height="26dp"
+                    android:background="@drawable/bg_circle_scrim" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="10dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/tvHuntPrompt"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textColor="@color/ink_primary"
+                        android:textSize="16sp"
+                        android:textStyle="bold"
+                        tools:text="Tap a real Green object" />
+
+                    <TextView
+                        android:id="@+id/tvHuntLensInfo"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textColor="@color/ink_secondary"
+                        android:textSize="12sp"
+                        tools:text="Viewing via Deutan" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/btnHuntSkip"
+                    android:layout_width="wrap_content"
+                    android:layout_height="32dp"
+                    android:background="@drawable/bg_white_outline_pill"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:paddingHorizontal="12dp"
+                    android:text="@string/hunt_skip"
+                    android:textColor="@color/ink_primary"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/huntFeedbackRow"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/bg_metrics_panel"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="10dp"
+                android:paddingVertical="8dp"
+                android:visibility="gone"
+                tools:visibility="visible">
+
+                <View
+                    android:id="@+id/viewHuntTapHuman"
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
+                    android:background="@drawable/bg_circle_scrim" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:paddingHorizontal="4dp"
+                    android:text="→"
+                    android:textColor="@color/ink_primary"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+
+                <View
+                    android:id="@+id/viewHuntTapSim"
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
+                    android:background="@drawable/bg_circle_scrim" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/tvHuntFeedbackHeadline"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textColor="@color/ink_primary"
+                        android:textSize="12.5sp"
+                        android:textStyle="bold"
+                        tools:text="Found Green! +160 pts" />
+
+                    <TextView
+                        android:id="@+id/tvHuntFeedbackDetail"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textColor="@color/ink_secondary"
+                        android:textSize="11sp"
+                        tools:text="Human Green looked Olive under Deutan." />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/colorHuntSummaryContainer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/tvHuntSummaryTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="@color/ink_primary"
+                android:textSize="17sp"
+                android:textStyle="bold"
+                tools:text="Sharp Eye Under Pressure (4/5)" />
+
+            <TextView
+                android:id="@+id/tvHuntSummaryDetail"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:textColor="@color/ink_secondary"
+                android:textSize="12.5sp"
+                tools:text="Final Score: 520 pts" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/btnHuntPlayAgain"
+                    android:layout_width="0dp"
+                    android:layout_height="40dp"
+                    android:layout_marginEnd="8dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_white_outline_pill"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:text="@string/hunt_play_again"
+                    android:textColor="@color/ink_primary"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/btnHuntDone"
+                    android:layout_width="0dp"
+                    android:layout_height="40dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_white_outline_pill"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:text="@string/hunt_done"
+                    android:textColor="@color/ink_primary"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+        </LinearLayout>
     </LinearLayout>
 
     <!-- Live Color Inspector Comparison Card -->
