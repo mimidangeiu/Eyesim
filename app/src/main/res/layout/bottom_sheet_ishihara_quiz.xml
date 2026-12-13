@@ -1,0 +1,336 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_bottom_sheet"
+    android:orientation="vertical"
+    android:paddingHorizontal="20dp"
+    android:paddingBottom="24dp">
+
+    <View
+        android:layout_width="40dp"
+        android:layout_height="4dp"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="12dp"
+        android:layout_marginBottom="10dp"
+        android:background="@color/border_strong" />
+
+    <!-- Header -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/quiz_title"
+            android:textColor="@color/ink_primary"
+            android:textSize="19sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvQuizProgress"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_butter_badge"
+            android:fontFeatureSettings="tnum"
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="5dp"
+            android:textColor="@color/ink_primary"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            tools:text="Plate 1/6" />
+    </LinearLayout>
+
+    <com.eyesim.visionshift.ui.common.WavyDividerView
+        android:layout_width="match_parent"
+        android:layout_height="10dp"
+        android:layout_marginTop="8dp" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:overScrollMode="never"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+    <!-- Quiz Question Container -->
+    <LinearLayout
+        android:id="@+id/quizQuestionContainer"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="@string/quiz_instruction"
+            android:textColor="@color/ink_primary"
+            android:textSize="13sp" />
+
+        <com.eyesim.visionshift.ui.quiz.IshiharaPlateView
+            android:id="@+id/ishiharaPlateView"
+            android:layout_width="228dp"
+            android:layout_height="228dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="14dp" />
+
+        <!-- Optional simulation preview selector -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="10dp"
+            android:text="@string/quiz_preview_lens_label"
+            android:textColor="@color/ink_primary"
+            android:textSize="11sp"
+            android:textStyle="bold" />
+
+        <HorizontalScrollView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:overScrollMode="never"
+            android:scrollbars="none">
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/chipGroupLensPreview"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:selectionRequired="true"
+                app:singleSelection="true">
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipLensNormal"
+                    style="@style/Widget.Material3.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checked="true"
+                    android:text="@string/quiz_lens_normal"
+                    android:textColor="@color/ink_primary"
+                    app:checkedIconTint="@color/ink_primary"
+                    app:chipBackgroundColor="@color/chip_filter_bg"
+                    app:chipCornerRadius="20dp"
+                    app:chipStrokeColor="@color/border_strong"
+                    app:chipStrokeWidth="1dp" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipLensDeutan"
+                    style="@style/Widget.Material3.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/quiz_lens_deutan"
+                    android:textColor="@color/ink_primary"
+                    app:checkedIconTint="@color/ink_primary"
+                    app:chipBackgroundColor="@color/chip_filter_bg"
+                    app:chipCornerRadius="20dp"
+                    app:chipStrokeColor="@color/border_strong"
+                    app:chipStrokeWidth="1dp" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipLensProtan"
+                    style="@style/Widget.Material3.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/quiz_lens_protan"
+                    android:textColor="@color/ink_primary"
+                    app:checkedIconTint="@color/ink_primary"
+                    app:chipBackgroundColor="@color/chip_filter_bg"
+                    app:chipCornerRadius="20dp"
+                    app:chipStrokeColor="@color/border_strong"
+                    app:chipStrokeWidth="1dp" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipLensTritan"
+                    style="@style/Widget.Material3.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/quiz_lens_tritan"
+                    android:textColor="@color/ink_primary"
+                    app:checkedIconTint="@color/ink_primary"
+                    app:chipBackgroundColor="@color/chip_filter_bg"
+                    app:chipCornerRadius="20dp"
+                    app:chipStrokeColor="@color/border_strong"
+                    app:chipStrokeWidth="1dp" />
+            </com.google.android.material.chip.ChipGroup>
+        </HorizontalScrollView>
+
+        <TextView
+            android:id="@+id/tvPlateExplanation"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_info_callout"
+            android:paddingVertical="10dp"
+            android:paddingStart="14dp"
+            android:paddingEnd="12dp"
+            android:textColor="@color/ink_primary"
+            android:textSize="12sp"
+            android:visibility="gone"
+            tools:text="Plate explanation…"
+            tools:visibility="visible" />
+
+        <!-- 2x2 Options Grid -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnQuizOpt0"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="0dp"
+                android:layout_height="54dp"
+                android:layout_marginEnd="8dp"
+                android:layout_weight="1"
+                android:textColor="@color/ink_primary"
+                android:textSize="15sp"
+                app:backgroundTint="@color/card_gray_translucent"
+                app:cornerRadius="16dp"
+                app:strokeColor="@color/border_strong"
+                tools:text="12" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnQuizOpt1"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="0dp"
+                android:layout_height="54dp"
+                android:layout_weight="1"
+                android:textColor="@color/ink_primary"
+                android:textSize="15sp"
+                app:backgroundTint="@color/card_gray_translucent"
+                app:cornerRadius="16dp"
+                app:strokeColor="@color/border_strong"
+                tools:text="17" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnQuizOpt2"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="0dp"
+                android:layout_height="54dp"
+                android:layout_marginEnd="8dp"
+                android:layout_weight="1"
+                android:textColor="@color/ink_primary"
+                android:textSize="15sp"
+                app:backgroundTint="@color/card_gray_translucent"
+                app:cornerRadius="16dp"
+                app:strokeColor="@color/border_strong"
+                tools:text="21" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnQuizOpt3"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="0dp"
+                android:layout_height="54dp"
+                android:layout_weight="1"
+                android:textColor="@color/ink_primary"
+                android:textSize="15sp"
+                app:backgroundTint="@color/card_gray_translucent"
+                app:cornerRadius="16dp"
+                app:strokeColor="@color/border_strong"
+                tools:text="No number visible" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- Result Summary Container -->
+    <LinearLayout
+        android:id="@+id/quizResultContainer"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp"
+        android:orientation="vertical"
+        android:visibility="gone"
+        tools:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_metrics_panel"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <TextView
+                android:id="@+id/tvResultScore"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_butter_badge"
+                android:fontFeatureSettings="tnum"
+                android:paddingHorizontal="14dp"
+                android:paddingVertical="5dp"
+                android:textColor="@color/ink_primary"
+                android:textSize="13sp"
+                android:textStyle="bold"
+                tools:text="6/6 normal plates" />
+
+            <TextView
+                android:id="@+id/tvResultTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:textColor="@color/ink_primary"
+                android:textSize="19sp"
+                android:textStyle="bold"
+                tools:text="Normal Color Vision" />
+
+            <TextView
+                android:id="@+id/tvResultSummary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:lineSpacingExtra="4dp"
+                android:textColor="@color/ink_primary"
+                android:textSize="14sp"
+                tools:text="You accurately identified…" />
+        </LinearLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnApplySuggestedMode"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="54dp"
+            android:layout_marginTop="16dp"
+            android:text="@string/quiz_try_simulation"
+            android:textColor="@color/ink_primary"
+            android:textSize="15sp"
+            app:backgroundTint="@color/card_gray_translucent"
+            app:cornerRadius="27dp"
+            app:strokeColor="@color/ink_primary"
+            app:strokeWidth="1.5dp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnQuizRetake"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="54dp"
+            android:layout_marginTop="8dp"
+            android:text="@string/quiz_retake"
+            android:textColor="@color/ink_primary"
+            android:textSize="15sp"
+            app:backgroundTint="@color/card_gray_translucent"
+            app:cornerRadius="27dp"
+            app:strokeColor="@color/ink_primary"
+            app:strokeWidth="1.5dp" />
+    </LinearLayout>
+
+        </LinearLayout>
+    </ScrollView>
+
+</LinearLayout>

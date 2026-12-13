@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.EyeSim" parent="Theme.Material3.Light.NoActionBar">
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowBackground">@color/cream_bg</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+
+    <style name="ThemeOverlay.EyeSim.BottomSheet" parent="ThemeOverlay.Material3.BottomSheetDialog">
+        <item name="bottomSheetStyle">@style/Widget.EyeSim.BottomSheet</item>
+        <item name="android:backgroundDimAmount">0.20</item>
+    </style>
+
+    <style name="Widget.EyeSim.BottomSheet" parent="Widget.Material3.BottomSheet.Modal">
+        <item name="android:background">@android:color/transparent</item>
+    </style>
+
+    <style name="Widget.EyeSim.SliderTooltip" parent="Widget.Material3.Tooltip">
+        <item name="backgroundTint">@color/white</item>
+        <item name="android:textColor">@color/ink_primary</item>
+        <item name="android:textAppearance">@style/TextAppearance.EyeSim.SliderTooltip</item>
+        <item name="android:paddingHorizontal">10dp</item>
+        <item name="android:paddingVertical">6dp</item>
+    </style>
+
+    <style name="TextAppearance.EyeSim.SliderTooltip" parent="TextAppearance.Material3.LabelMedium">
+        <item name="android:textColor">@color/ink_primary</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:fontFeatureSettings">tnum</item>
+    </style>
+</resources>
