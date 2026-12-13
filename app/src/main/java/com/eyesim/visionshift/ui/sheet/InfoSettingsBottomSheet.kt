@@ -9,13 +9,13 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.eyesim.visionshift.R
+import com.eyesim.visionshift.data.model.VisionMode
 import com.eyesim.visionshift.data.prefs.CameraResolution
 import com.eyesim.visionshift.data.repository.ModeRepository
 import com.eyesim.visionshift.databinding.BottomSheetInfoSettingsBinding
 import com.eyesim.visionshift.ui.camera.CameraViewModel
+import com.eyesim.visionshift.ui.common.GlassEffectHelper
 import com.eyesim.visionshift.ui.quiz.IshiharaQuizBottomSheet
-import com.google.android.material.bottomsheet.BottomSheetBehavior
-import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import kotlinx.coroutines.launch
 
@@ -45,10 +45,8 @@ class InfoSettingsBottomSheet : BottomSheetDialogFragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        (dialog as? BottomSheetDialog)?.behavior?.apply {
-            state = BottomSheetBehavior.STATE_EXPANDED
-            skipCollapsed = true
-        }
+        GlassEffectHelper.applyFrostedGlass(dialog)
+        binding.btnCloseSheet.setOnClickListener { dismiss() }
 
         val initialTab = requireArguments().getInt(ARG_INITIAL_TAB, TAB_INFO)
         showSingleSection(initialTab)
@@ -62,6 +60,11 @@ class InfoSettingsBottomSheet : BottomSheetDialogFragment() {
             }
         }
         observeViewModel()
+    }
+
+    override fun onStart() {
+        super.onStart()
+        GlassEffectHelper.applyFrostedGlass(dialog)
     }
 
     override fun onDestroyView() {
@@ -120,6 +123,8 @@ class InfoSettingsBottomSheet : BottomSheetDialogFragment() {
                     binding.pbMetricFov.progress = m.fovScore
                     binding.tvMetricNight.text = m.nightLabel
                     binding.pbMetricNight.progress = m.nightScore
+                    binding.btnOpenColorQuiz.visibility =
+                        if (state.activeMode == VisionMode.HUMAN_COLORBLIND) View.VISIBLE else View.GONE
 
                     val settings = state.settings
                     isBindingSettings = true

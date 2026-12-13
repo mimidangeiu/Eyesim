@@ -5,7 +5,7 @@
     android:id="@+id/rootWorkspace"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/cream_bg"
+    android:background="@color/splash_bg"
     tools:context=".MainActivity">
 
     <!-- Full-screen OpenGL ES Camera Preview -->
@@ -34,20 +34,20 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:paddingHorizontal="16dp"
-        android:paddingTop="14dp"
-        android:paddingBottom="10dp"
+        android:paddingTop="12dp"
+        android:paddingBottom="8dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
 
         <ImageButton
             android:id="@+id/btnSettings"
-            android:layout_width="52dp"
-            android:layout_height="52dp"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/cd_settings"
-            android:padding="8dp"
-            android:scaleType="centerInside"
+            android:padding="6dp"
+            android:scaleType="fitCenter"
             android:src="@drawable/ic_settings"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toStartOf="@id/btnFlash"
@@ -57,12 +57,12 @@
 
         <ImageButton
             android:id="@+id/btnFlash"
-            android:layout_width="52dp"
-            android:layout_height="52dp"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/cd_flash"
-            android:padding="8dp"
-            android:scaleType="centerInside"
+            android:padding="6dp"
+            android:scaleType="fitCenter"
             android:src="@drawable/ic_flash_off"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toStartOf="@id/btnSplitView"
@@ -71,12 +71,12 @@
 
         <ImageButton
             android:id="@+id/btnSplitView"
-            android:layout_width="52dp"
-            android:layout_height="52dp"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/cd_split_view"
-            android:padding="8dp"
-            android:scaleType="centerInside"
+            android:padding="6dp"
+            android:scaleType="fitCenter"
             android:src="@drawable/ic_split_view"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toStartOf="@id/btnColorInspect"
@@ -85,30 +85,44 @@
 
         <ImageButton
             android:id="@+id/btnColorInspect"
-            android:layout_width="52dp"
-            android:layout_height="52dp"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/cd_color_inspect"
-            android:padding="8dp"
-            android:scaleType="centerInside"
+            android:padding="6dp"
+            android:scaleType="fitCenter"
             android:src="@drawable/ic_eyedropper"
             app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toStartOf="@id/btnFlipCamera"
+            app:layout_constraintEnd_toStartOf="@id/btnEyeChart"
             app:layout_constraintStart_toEndOf="@id/btnSplitView"
             app:layout_constraintTop_toTopOf="parent" />
 
         <ImageButton
+            android:id="@+id/btnEyeChart"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/cd_eye_chart"
+            android:padding="6dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_eye_chart"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toStartOf="@id/btnFlipCamera"
+            app:layout_constraintStart_toEndOf="@id/btnColorInspect"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <ImageButton
             android:id="@+id/btnFlipCamera"
-            android:layout_width="52dp"
-            android:layout_height="52dp"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/cd_flip_camera"
-            android:padding="8dp"
-            android:scaleType="centerInside"
+            android:padding="6dp"
+            android:scaleType="fitCenter"
             android:src="@drawable/ic_flip_camera"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toEndOf="@id/btnColorInspect"
+            app:layout_constraintStart_toEndOf="@id/btnEyeChart"
             app:layout_constraintTop_toTopOf="parent" />
     </androidx.constraintlayout.widget.ConstraintLayout>
 
@@ -182,16 +196,17 @@
     </LinearLayout>
 
     <!-- Live Color Inspector Comparison Card -->
+    <!-- Live Color Inspector Comparison Card (tap to toggle biological explanation) -->
     <LinearLayout
         android:id="@+id/colorInspectCard"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="28dp"
         android:layout_marginBottom="10dp"
-        android:background="@drawable/bg_pill_scrim"
-        android:baselineAligned="false"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
+        android:background="@drawable/bg_metrics_panel"
+        android:clickable="true"
+        android:focusable="true"
+        android:orientation="vertical"
         android:paddingHorizontal="14dp"
         android:paddingVertical="10dp"
         android:visibility="gone"
@@ -200,85 +215,104 @@
         app:layout_constraintStart_toStartOf="parent"
         tools:visibility="visible">
 
-        <View
-            android:id="@+id/viewSwatchHuman"
-            android:layout_width="22dp"
-            android:layout_height="22dp"
-            android:background="@drawable/bg_circle_scrim" />
-
         <LinearLayout
-            android:layout_width="0dp"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-            android:layout_weight="1"
-            android:orientation="vertical">
+            android:baselineAligned="false"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <View
+                android:id="@+id/viewSwatchHuman"
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:background="@drawable/bg_circle_scrim" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/inspect_human_label"
+                    android:textColor="@color/ink_secondary"
+                    android:textSize="11sp" />
+
+                <TextView
+                    android:id="@+id/tvInspectHuman"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:fontFeatureSettings="tnum"
+                    android:maxLines="1"
+                    android:textColor="@color/ink_primary"
+                    android:textSize="12sp"
+                    android:textStyle="bold"
+                    tools:text="Red #D93829" />
+            </LinearLayout>
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/inspect_human_label"
-                android:textColor="@color/ink_secondary"
-                android:textSize="11sp" />
+                android:importantForAccessibility="no"
+                android:paddingHorizontal="8dp"
+                android:text="→"
+                android:textColor="@color/accent_blue"
+                android:textSize="15sp"
+                android:textStyle="bold" />
 
-            <TextView
-                android:id="@+id/tvInspectHuman"
-                android:layout_width="wrap_content"
+            <View
+                android:id="@+id/viewSwatchSim"
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:background="@drawable/bg_circle_scrim"
+                android:importantForAccessibility="no" />
+
+            <LinearLayout
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:ellipsize="end"
-                android:fontFeatureSettings="tnum"
-                android:maxLines="1"
-                android:textColor="@color/ink_primary"
-                android:textSize="12sp"
-                android:textStyle="bold"
-                tools:text="Red #D93829" />
+                android:layout_marginStart="8dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/tvInspectSimTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:textColor="@color/ink_secondary"
+                    android:textSize="11sp"
+                    tools:text="Dog Vision" />
+
+                <TextView
+                    android:id="@+id/tvInspectSim"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:fontFeatureSettings="tnum"
+                    android:maxLines="1"
+                    android:textColor="@color/ink_primary"
+                    android:textSize="12sp"
+                    android:textStyle="bold"
+                    tools:text="Yellow #A89432" />
+            </LinearLayout>
         </LinearLayout>
 
         <TextView
-            android:layout_width="wrap_content"
+            android:id="@+id/tvInspectExplanation"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:importantForAccessibility="no"
-            android:paddingHorizontal="8dp"
-            android:text="→"
-            android:textColor="@color/accent_blue"
-            android:textSize="15sp"
-            android:textStyle="bold" />
-
-        <View
-            android:id="@+id/viewSwatchSim"
-            android:layout_width="22dp"
-            android:layout_height="22dp"
-            android:background="@drawable/bg_circle_scrim"
-            android:importantForAccessibility="no" />
-
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-            android:layout_weight="1"
-            android:orientation="vertical">
-
-            <TextView
-                android:id="@+id/tvInspectSimTitle"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:ellipsize="end"
-                android:maxLines="1"
-                android:textColor="@color/ink_secondary"
-                android:textSize="11sp"
-                tools:text="Dog Vision" />
-
-            <TextView
-                android:id="@+id/tvInspectSim"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:ellipsize="end"
-                android:fontFeatureSettings="tnum"
-                android:maxLines="1"
-                android:textColor="@color/ink_primary"
-                android:textSize="12sp"
-                android:textStyle="bold"
-                tools:text="Yellow #A89432" />
-        </LinearLayout>
+            android:layout_marginTop="6dp"
+            android:textColor="@color/ink_primary"
+            android:textSize="11.5sp"
+            android:visibility="gone"
+            tools:text="Deuteranopia shifts Green toward Brown."
+            tools:visibility="visible" />
     </LinearLayout>
 
     <!-- Micro-tooltip (short educational cue when switching modes) -->
@@ -323,15 +357,16 @@
             android:layout_width="match_parent"
             android:layout_height="36dp"
             app:haloColor="#33FFFFFF"
-            app:haloRadius="16dp"
+            app:haloRadius="14dp"
             app:labelBehavior="floating"
             app:labelStyle="@style/Widget.EyeSim.SliderTooltip"
             app:thumbColor="@color/white"
             app:thumbElevation="2dp"
-            app:thumbRadius="9dp"
-            app:thumbStrokeColor="#B318181B"
-            app:thumbStrokeWidth="1.5dp"
+            app:thumbHeight="14dp"
+            app:thumbRadius="7dp"
+            app:thumbStrokeWidth="0dp"
             app:thumbTrackGapSize="0dp"
+            app:thumbWidth="14dp"
             app:tickVisible="false"
             app:trackColorActive="@color/white"
             app:trackColorInactive="#66FFFFFF"
@@ -342,7 +377,7 @@
     <!-- 1-tap Real-world Scenario Presets -->
     <HorizontalScrollView
         android:id="@+id/presetScrollView"
-        android:layout_width="0dp"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="20dp"
         android:layout_marginBottom="8dp"
@@ -350,6 +385,7 @@
         android:overScrollMode="never"
         android:scrollbars="none"
         android:visibility="gone"
+        app:layout_constrainedWidth="true"
         app:layout_constraintBottom_toTopOf="@id/rvModeCarousel"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -367,8 +403,8 @@
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvModeCarousel"
         android:layout_width="0dp"
-        android:layout_height="84dp"
-        android:layout_marginBottom="6dp"
+        android:layout_height="72dp"
+        android:layout_marginBottom="4dp"
         android:clipChildren="false"
         android:clipToPadding="false"
         android:overScrollMode="never"
@@ -382,7 +418,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="20dp"
-        android:layout_marginBottom="12dp"
+        android:layout_marginBottom="10dp"
         android:gravity="center_vertical"
         android:minHeight="40dp"
         android:orientation="horizontal"
@@ -410,13 +446,13 @@
 
         <ImageButton
             android:id="@+id/btnModeInfo"
-            android:layout_width="44dp"
-            android:layout_height="44dp"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
             android:layout_marginStart="4dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/cd_mode_info"
-            android:padding="6dp"
-            android:scaleType="centerInside"
+            android:padding="5dp"
+            android:scaleType="fitCenter"
             android:src="@drawable/ic_info" />
     </LinearLayout>
 
@@ -427,15 +463,15 @@
         android:layout_height="wrap_content"
         android:paddingHorizontal="26dp"
         android:paddingTop="4dp"
-        android:paddingBottom="26dp"
+        android:paddingBottom="24dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent">
 
         <FrameLayout
             android:id="@+id/thumbnailContainer"
-            android:layout_width="56dp"
-            android:layout_height="56dp"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
             android:background="@drawable/bg_thumbnail"
             app:layout_constraintBottom_toBottomOf="@id/btnShutter"
             app:layout_constraintStart_toStartOf="parent"
@@ -453,8 +489,8 @@
 
             <ImageView
                 android:id="@+id/ivVideoBadge"
-                android:layout_width="20dp"
-                android:layout_height="20dp"
+                android:layout_width="16dp"
+                android:layout_height="16dp"
                 android:layout_gravity="bottom|end"
                 android:layout_margin="2dp"
                 android:background="@drawable/bg_circle_scrim"
@@ -467,8 +503,8 @@
 
         <com.eyesim.visionshift.ui.camera.ShutterButtonView
             android:id="@+id/btnShutter"
-            android:layout_width="84dp"
-            android:layout_height="84dp"
+            android:layout_width="64dp"
+            android:layout_height="64dp"
             android:contentDescription="@string/cd_shutter"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
@@ -477,12 +513,12 @@
 
         <ImageButton
             android:id="@+id/btnImportPhoto"
-            android:layout_width="56dp"
-            android:layout_height="56dp"
+            android:layout_width="46dp"
+            android:layout_height="46dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/cd_import_photo"
-            android:padding="8dp"
-            android:scaleType="centerInside"
+            android:padding="7dp"
+            android:scaleType="fitCenter"
             android:src="@drawable/ic_gallery_import"
             app:layout_constraintBottom_toBottomOf="@id/btnShutter"
             app:layout_constraintEnd_toEndOf="parent"
@@ -587,11 +623,120 @@
         </LinearLayout>
     </androidx.constraintlayout.widget.ConstraintLayout>
 
+    <!-- Launch Splash Screen Overlay (2s showcase featuring splashscreen_bg.png) -->
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/splashOverlay"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:background="@color/splash_bg"
+        android:clickable="true"
+        android:elevation="12dp"
+        android:focusable="true"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <ImageView
+            android:id="@+id/ivSplashImage"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:importantForAccessibility="no"
+            android:scaleType="centerCrop"
+            android:src="@drawable/splashscreen_bg"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <View
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:background="@drawable/bg_splash_bottom_scrim"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <!-- Vertical guideline keeping SIM label neatly in the black space beside the cat eye -->
+        <androidx.constraintlayout.widget.Guideline
+            android:id="@+id/splashTextLimit"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            app:layout_constraintGuide_percent="0.56" />
+
+        <TextView
+            android:id="@+id/tvSplashBrand"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="sans-serif-light"
+            android:letterSpacing="0.06"
+            android:shadowColor="#CC000000"
+            android:shadowDx="0"
+            android:shadowDy="3"
+            android:shadowRadius="10"
+            android:text="@string/splash_brand"
+            android:textColor="@color/white"
+            android:textSize="68sp"
+            android:textStyle="normal"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toStartOf="@id/splashTextLimit"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintVertical_bias="0.41" />
+
+        <TextView
+            android:id="@+id/tvSplashLoading"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="10dp"
+            android:fontFamily="sans-serif-light"
+            android:letterSpacing="0.04"
+            android:shadowColor="#CC000000"
+            android:shadowDx="0"
+            android:shadowDy="2"
+            android:shadowRadius="8"
+            android:text="@string/splash_loading"
+            android:textColor="@color/white"
+            android:textSize="22sp"
+            android:textStyle="normal"
+            app:layout_constraintBottom_toTopOf="@id/pbSplashProgress"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent" />
+
+        <com.eyesim.visionshift.ui.common.SplashProgressBarView
+            android:id="@+id/pbSplashProgress"
+            android:layout_width="0dp"
+            android:layout_height="28dp"
+            android:layout_marginHorizontal="36dp"
+            android:layout_marginBottom="108dp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent" />
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <!-- Blurred Live Camera Backdrop behind Preview / Gallery Overlay -->
+    <ImageView
+        android:id="@+id/ivOverlayBlurBackdrop"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:elevation="8dp"
+        android:importantForAccessibility="no"
+        android:scaleType="centerCrop"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
     <!-- Preview Fragment Container -->
     <androidx.fragment.app.FragmentContainerView
         android:id="@+id/previewContainer"
         android:layout_width="0dp"
         android:layout_height="0dp"
+        android:elevation="9dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"

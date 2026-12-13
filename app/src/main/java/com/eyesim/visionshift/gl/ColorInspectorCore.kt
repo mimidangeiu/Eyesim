@@ -1,5 +1,7 @@
 package com.eyesim.visionshift.gl
 
+import com.eyesim.visionshift.data.model.VisionMode
+import com.eyesim.visionshift.gl.shaders.ShaderParams
 import java.util.Locale
 import kotlin.math.max
 import kotlin.math.min
@@ -63,6 +65,33 @@ object ColorInspectorCore {
             hue < 252f -> if (maxC < 0.55f) "Navy Blue" else "Blue"
             hue < 292f -> "Purple"
             else -> "Pink"
+        }
+    }
+
+    fun explainColorShift(
+        mode: VisionMode,
+        sliderValue: Float,
+        humanName: String,
+        simulatedName: String
+    ): String {
+        if (mode == VisionMode.NORMAL || humanName.equals(simulatedName, ignoreCase = true)) {
+            return "$humanName stays nearly unchanged as $simulatedName in ${mode.displayName}."
+        }
+        return when (mode) {
+            VisionMode.DOG ->
+                "Dogs have dichromatic (2-cone) vision, merging $humanName into yellow–blue tones like $simulatedName."
+            VisionMode.HUMAN_COLORBLIND -> when (ShaderParams.humanColorBlindType(sliderValue)) {
+                1 -> "Deuteranopia (M-cone loss) shifts $humanName along a yellow–brown axis toward $simulatedName."
+                2 -> "Protanopia (L-cone loss) dims reds and maps $humanName toward $simulatedName."
+                3 -> "Tritanopia (S-cone loss) compresses blue–yellow cues, turning $humanName into $simulatedName."
+                else -> "Achromatopsia relies on rod brightness only, rendering $humanName as $simulatedName."
+            }
+            VisionMode.CAT ->
+                "Feline vision mutes reds and boosts low-light sensitivity, shifting $humanName toward $simulatedName."
+            VisionMode.SNAKE ->
+                "Pit-organ infrared mapping translates relative brightness/heat into thermal $simulatedName."
+            else ->
+                "${mode.displayName} spatial filtering blends local lighting, shifting $humanName toward $simulatedName."
         }
     }
 }

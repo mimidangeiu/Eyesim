@@ -47,6 +47,10 @@ class ModeRepositoryTest {
                 presets.forEach { preset ->
                     assertTrue(preset.label.isNotBlank())
                     assertTrue(
+                        "${mode.name} preset '${preset.label}' should not contain numbers",
+                        preset.label.none { it.isDigit() }
+                    )
+                    assertTrue(
                         "${mode.name} preset '${preset.label}' out of stored range",
                         preset.value in mode.sliderMin..mode.sliderMax
                     )

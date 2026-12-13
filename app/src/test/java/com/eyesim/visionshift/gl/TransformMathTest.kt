@@ -76,4 +76,31 @@ class TransformMathTest {
         assertEquals(1.0f, topLeftMirrored.first, 0.001f)
         assertEquals(1.0f, topLeftMirrored.second, 0.001f)
     }
+
+    @Test
+    fun `screenNormToFboCoords applies wide-FOV radial pull toward center when zoomed out`() {
+        val normal = TransformMath.screenNormToFboCoords(
+            normX = 0.85f,
+            normY = 0.25f,
+            contentWidth = 720,
+            contentHeight = 1280,
+            viewportWidth = 720,
+            viewportHeight = 1280,
+            mirrorHorizontal = false,
+            wideZoomFactor = 1.0f
+        )
+        val wideDog = TransformMath.screenNormToFboCoords(
+            normX = 0.85f,
+            normY = 0.25f,
+            contentWidth = 720,
+            contentHeight = 1280,
+            viewportWidth = 720,
+            viewportHeight = 1280,
+            mirrorHorizontal = false,
+            wideZoomFactor = 0.65f
+        )
+        // Wide-FOV edge pulls sample coordinate slightly inward toward 0.5 center
+        org.junit.Assert.assertTrue(wideDog.first < normal.first)
+        org.junit.Assert.assertTrue(wideDog.second < normal.second)
+    }
 }

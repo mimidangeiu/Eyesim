@@ -50,11 +50,9 @@ class ModeCarouselAdapter(
         fun bind(mode: VisionMode, isSelected: Boolean) {
             binding.ivModeIcon.setImageResource(iconResFor(mode))
             binding.ivModeIcon.contentDescription = mode.displayName
-            binding.ivModeIcon.setBackgroundResource(
-                if (isSelected) R.drawable.bg_mode_item_selected else R.drawable.bg_mode_item_normal
-            )
-            val targetScale = if (isSelected) 1.2f else 0.9f
-            val targetAlpha = if (isSelected) 1.0f else 0.58f
+            binding.ivModeIcon.background = null
+            val targetScale = if (isSelected) 1.18f else 0.85f
+            val targetAlpha = if (isSelected) 1.0f else 0.65f
             binding.ivModeIcon.animate().cancel()
             if (ValueAnimator.areAnimatorsEnabled()) {
                 binding.ivModeIcon.animate()

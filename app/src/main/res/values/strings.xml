@@ -1,9 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">EyeSim</string>
+    <string name="splash_brand">SIM</string>
+    <string name="splash_loading">Loading...</string>
+    <string name="splash_tagline">See through different eyes.</string>
     <string name="cd_settings">Settings</string>
     <string name="cd_split_view">Before and after split comparison</string>
     <string name="cd_color_inspect">Live color inspector</string>
+    <string name="cd_eye_chart">Snellen acuity eye chart</string>
     <string name="cd_import_photo">Import photo from gallery</string>
     <string name="cd_flash">Flash</string>
     <string name="cd_flip_camera">Switch camera</string>
@@ -11,6 +15,7 @@
     <string name="cd_thumbnail">View captured photos and videos</string>
     <string name="cd_mode_info">Mode information</string>
     <string name="cd_back">Back to camera</string>
+    <string name="cd_close">Close</string>
     <string name="cd_gallery_item">%1$s captured in %2$s</string>
     <string name="gallery_type_photo">Photo</string>
     <string name="gallery_type_video">Video</string>
@@ -50,6 +55,7 @@
     <string name="video_playback_error">Unable to play preview video</string>
     <string name="color_inspect_hint">Tap anywhere on screen to inspect Human vs. Mode colors</string>
     <string name="exit_static_photo">Static Photo • Back to Camera</string>
+    <string name="exit_snellen_chart">Snellen Chart • Back to Camera</string>
     <string name="import_photo_failed">Unable to open selected image</string>
     <string name="inspect_human_label">Human Eye</string>
     <string name="gallery_title">Session Gallery</string>

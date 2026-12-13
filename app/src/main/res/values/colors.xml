@@ -1,19 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="white">#FFFFFFFF</color>
-    <color name="cream_bg">#E6E5E7EB</color>
-    <color name="cream_card">#CCF3F4F6</color>
-    <color name="surface_frosted">#F0E5E7EB</color>
-    <color name="sheet_gray_translucent">#DDE5E7EB</color>
-    <color name="card_gray_translucent">#99FFFFFF</color>
-    <color name="dusty_blue">#FF374151</color>
-    <color name="sky_pastel">#FFD8E8F6</color>
-    <color name="sky_border">#8018181B</color>
+    <color name="cream_bg">#82EAEEF2</color>
+    <color name="cream_card">#59FFFFFF</color>
+    <color name="surface_frosted">#94EEF1F4</color>
+    <color name="sheet_gray_translucent">#82EAEEF2</color>
+    <color name="splash_bg">#FF000000</color>
+    <color name="splash_amber">#FFF59E0B</color>
+    <color name="card_gray_translucent">#59FFFFFF</color>
+    <color name="glass_border_light">#CCFFFFFF</color>
+    <color name="chip_active_gray">#ADFFFFFF</color>
     <color name="butter_yellow">#FFF6E27F</color>
-    <color name="chip_active_gray">#FFCBD5E1</color>
-    <color name="butter_soft">#B3F3F4F6</color>
-    <color name="border_hairline">#40000000</color>
-    <color name="border_strong">#99000000</color>
+    <color name="border_hairline">#33000000</color>
+    <color name="border_strong">#CCFFFFFF</color>
     <color name="ink_primary">#FF000000</color>
     <color name="ink_secondary">#FF1F2937</color>
     <color name="accent_blue">#FF000000</color>

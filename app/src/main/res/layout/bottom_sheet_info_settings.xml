@@ -8,27 +8,42 @@
     android:orientation="vertical"
     android:paddingBottom="24dp">
 
-    <!-- Drag Handle -->
-    <View
-        android:layout_width="40dp"
-        android:layout_height="4dp"
-        android:layout_gravity="center_horizontal"
-        android:layout_marginTop="12dp"
-        android:layout_marginBottom="8dp"
-        android:background="@color/border_strong" />
-
-    <TextView
-        android:id="@+id/tvSheetSettingsTitle"
-        android:layout_width="wrap_content"
+    <!-- Top Frosted Sheet Header -->
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginHorizontal="20dp"
-        android:layout_marginTop="4dp"
-        android:text="@string/tab_settings"
-        android:textColor="@color/ink_primary"
-        android:textSize="22sp"
-        android:textStyle="bold"
-        android:visibility="gone"
-        tools:visibility="visible" />
+        android:paddingHorizontal="20dp"
+        android:paddingTop="14dp"
+        android:paddingBottom="6dp">
+
+        <ImageButton
+            android:id="@+id/btnCloseSheet"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="@drawable/bg_glass_circle"
+            android:contentDescription="@string/cd_close"
+            android:padding="10dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_close"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <TextView
+            android:id="@+id/tvSheetSettingsTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/tab_settings"
+            android:textColor="@color/ink_primary"
+            android:textSize="19sp"
+            android:textStyle="bold"
+            android:visibility="gone"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            tools:visibility="visible" />
+    </androidx.constraintlayout.widget.ConstraintLayout>
 
     <!-- Tab 1: Educational Info -->
     <ScrollView
@@ -168,7 +183,7 @@
                     android:layout_marginTop="4dp"
                     android:max="100"
                     app:indicatorColor="@color/accent_blue"
-                    app:trackColor="@color/border_hairline"
+                    app:trackColor="#66FFFFFF"
                     app:trackCornerRadius="4dp"
                     app:trackThickness="4dp" />
 
@@ -185,7 +200,7 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:text="@string/metric_color"
-                        android:textColor="#FF1E293B"
+                        android:textColor="@color/ink_primary"
                         android:textSize="12sp" />
 
                     <TextView
@@ -206,7 +221,7 @@
                     android:layout_marginTop="4dp"
                     android:max="100"
                     app:indicatorColor="@color/accent_blue"
-                    app:trackColor="@color/border_hairline"
+                    app:trackColor="#66FFFFFF"
                     app:trackCornerRadius="4dp"
                     app:trackThickness="4dp" />
 
@@ -244,7 +259,7 @@
                     android:layout_marginTop="4dp"
                     android:max="100"
                     app:indicatorColor="@color/accent_blue"
-                    app:trackColor="@color/border_hairline"
+                    app:trackColor="#66FFFFFF"
                     app:trackCornerRadius="4dp"
                     app:trackThickness="4dp" />
 
@@ -282,7 +297,7 @@
                     android:layout_marginTop="4dp"
                     android:max="100"
                     app:indicatorColor="@color/accent_blue"
-                    app:trackColor="@color/border_hairline"
+                    app:trackColor="#66FFFFFF"
                     app:trackCornerRadius="4dp"
                     app:trackThickness="4dp" />
             </LinearLayout>
@@ -296,10 +311,12 @@
                 android:text="@string/open_color_quiz_cta"
                 android:textColor="@color/ink_primary"
                 android:textSize="15sp"
+                android:visibility="gone"
                 app:backgroundTint="@color/card_gray_translucent"
-                app:cornerRadius="27dp"
-                app:strokeColor="@color/ink_primary"
-                app:strokeWidth="1.5dp" />
+                app:cornerRadius="22dp"
+                app:strokeColor="@color/glass_border_light"
+                app:strokeWidth="1.25dp"
+                tools:visibility="visible" />
         </LinearLayout>
     </ScrollView>
 
@@ -309,7 +326,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:paddingHorizontal="20dp"
-        android:paddingTop="16dp"
+        android:paddingTop="12dp"
         android:visibility="gone">
 
         <LinearLayout
@@ -317,78 +334,118 @@
             android:layout_height="wrap_content"
             android:orientation="vertical">
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/setting_resolution"
-                android:textColor="@color/ink_primary"
-                android:textSize="14sp"
-                android:textStyle="bold" />
-
-            <RadioGroup
-                android:id="@+id/rgResolution"
+            <!-- Resolution Glass Card -->
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:orientation="horizontal">
+                android:background="@drawable/bg_metrics_panel"
+                android:orientation="vertical"
+                android:padding="16dp">
 
-                <RadioButton
-                    android:id="@+id/rb720p"
-                    android:layout_width="0dp"
+                <TextView
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="@string/res_720p"
+                    android:text="@string/setting_resolution"
                     android:textColor="@color/ink_primary"
-                    app:buttonTint="@color/ink_primary" />
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
 
-                <RadioButton
-                    android:id="@+id/rb1080p"
-                    android:layout_width="0dp"
+                <RadioGroup
+                    android:id="@+id/rgResolution"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="@string/res_1080p"
+                    android:layout_marginTop="8dp"
+                    android:orientation="horizontal">
+
+                    <RadioButton
+                        android:id="@+id/rb720p"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/res_720p"
+                        android:textColor="@color/ink_primary"
+                        app:buttonTint="@color/ink_primary" />
+
+                    <RadioButton
+                        android:id="@+id/rb1080p"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/res_1080p"
+                        android:textColor="@color/ink_primary"
+                        app:buttonTint="@color/ink_primary" />
+                </RadioGroup>
+            </LinearLayout>
+
+            <!-- Preferences Glass Card -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/bg_metrics_panel"
+                android:orientation="vertical"
+                android:paddingHorizontal="16dp"
+                android:paddingVertical="6dp">
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/switchShutterSound"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="52dp"
+                    android:text="@string/setting_shutter_sound"
                     android:textColor="@color/ink_primary"
-                    app:buttonTint="@color/ink_primary" />
-            </RadioGroup>
+                    app:thumbTint="@color/switch_thumb_glass"
+                    app:trackDecorationTint="@color/switch_track_stroke_glass"
+                    app:trackTint="@color/switch_track_glass" />
 
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:layout_marginTop="10dp"
-                android:layout_marginBottom="6dp"
-                android:background="@color/border_hairline" />
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:background="#26000000" />
 
-            <com.google.android.material.materialswitch.MaterialSwitch
-                android:id="@+id/switchShutterSound"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:minHeight="52dp"
-                android:text="@string/setting_shutter_sound"
-                android:textColor="@color/ink_primary" />
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/switchGridLines"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="52dp"
+                    android:text="@string/setting_grid_lines"
+                    android:textColor="@color/ink_primary"
+                    app:thumbTint="@color/switch_thumb_glass"
+                    app:trackDecorationTint="@color/switch_track_stroke_glass"
+                    app:trackTint="@color/switch_track_glass" />
 
-            <com.google.android.material.materialswitch.MaterialSwitch
-                android:id="@+id/switchGridLines"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:minHeight="52dp"
-                android:text="@string/setting_grid_lines"
-                android:textColor="@color/ink_primary" />
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:background="#26000000" />
 
-            <com.google.android.material.materialswitch.MaterialSwitch
-                android:id="@+id/switchAutoPreview"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:minHeight="52dp"
-                android:text="@string/setting_auto_preview"
-                android:textColor="@color/ink_primary" />
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/switchAutoPreview"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="52dp"
+                    android:text="@string/setting_auto_preview"
+                    android:textColor="@color/ink_primary"
+                    app:thumbTint="@color/switch_thumb_glass"
+                    app:trackDecorationTint="@color/switch_track_stroke_glass"
+                    app:trackTint="@color/switch_track_glass" />
 
-            <com.google.android.material.materialswitch.MaterialSwitch
-                android:id="@+id/switchWatermark"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:minHeight="52dp"
-                android:text="@string/setting_watermark"
-                android:textColor="@color/ink_primary" />
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:background="#26000000" />
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/switchWatermark"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="52dp"
+                    android:text="@string/setting_watermark"
+                    android:textColor="@color/ink_primary"
+                    app:thumbTint="@color/switch_thumb_glass"
+                    app:trackDecorationTint="@color/switch_track_stroke_glass"
+                    app:trackTint="@color/switch_track_glass" />
+            </LinearLayout>
         </LinearLayout>
     </ScrollView>
 

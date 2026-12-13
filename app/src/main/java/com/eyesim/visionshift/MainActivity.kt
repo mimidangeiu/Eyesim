@@ -6,8 +6,8 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Color
 import android.graphics.Matrix
-import android.graphics.Paint
 import android.graphics.PorterDuff
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
@@ -17,13 +17,20 @@ import android.media.ThumbnailUtils
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.provider.MediaStore
 import android.provider.Settings
+import android.text.SpannableString
+import android.text.Spanned
+import android.text.style.ForegroundColorSpan
 import android.util.Size
 import android.util.TypedValue
+import android.view.PixelCopy
 import android.view.View
 import android.view.WindowManager
 import android.view.animation.AccelerateDecelerateInterpolator
+import android.view.animation.LinearInterpolator
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
@@ -34,6 +41,7 @@ import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
@@ -57,6 +65,8 @@ import com.eyesim.visionshift.gl.shaders.ShaderParams
 import com.eyesim.visionshift.ui.camera.CameraViewModel
 import com.eyesim.visionshift.ui.camera.ModeCarouselAdapter
 import com.eyesim.visionshift.ui.camera.ShutterButtonView
+import com.eyesim.visionshift.ui.chart.SnellenChartGenerator
+import com.eyesim.visionshift.ui.common.GlassEffectHelper
 import com.eyesim.visionshift.ui.gallery.GalleryCore
 import com.eyesim.visionshift.ui.gallery.GalleryFragment
 import com.eyesim.visionshift.ui.preview.PreviewFragment
@@ -98,7 +108,10 @@ class MainActivity : AppCompatActivity() {
     private var lastInspectMode: VisionMode? = null
     private var lastInspectSlider: Float = Float.NaN
     private var isGlPausedForOverlay: Boolean = false
+    private var isSnellenChartActive: Boolean = false
     private var autoSweepAnimator: ValueAnimator? = null
+    private var splashProgressAnimator: ValueAnimator? = null
+    private var splashDotsJob: Job? = null
     private var currentSweepFraction: Float = 0.5f
     private var lastAppliedDigitalZoom: Float = 1.0f
     private var tooltipJob: Job? = null
@@ -131,6 +144,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        setTheme(R.style.Theme_EyeSim)
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
@@ -138,6 +152,7 @@ class MainActivity : AppCompatActivity() {
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
         binding.thumbnailContainer.clipToOutline = true
+        showLaunchSplashIfNeeded(savedInstanceState)
 
         viewModel.attachSettingsManager(SettingsManager(applicationContext))
         videoEncoderHelper = VideoEncoderHelper(applicationContext)
@@ -150,7 +165,9 @@ class MainActivity : AppCompatActivity() {
         setupControls()
         observeBackStackForPreviewPause()
         observeUiState()
-        checkAndRequestCameraPermission()
+        if (savedInstanceState != null) {
+            checkAndRequestCameraPermission()
+        }
     }
 
     override fun onResume() {
@@ -188,12 +205,79 @@ class MainActivity : AppCompatActivity() {
 
     override fun onDestroy() {
         tooltipJob?.cancel()
+        splashDotsJob?.cancel()
+        splashDotsJob = null
+        splashProgressAnimator?.cancel()
+        splashProgressAnimator = null
         stopAutoSweepAnimator(persistFraction = false)
         videoEncoderHelper.release()
         cameraController.release()
         binding.cameraGlSurfaceView.releaseGl()
         runCatching { mediaActionSound.release() }
         super.onDestroy()
+    }
+
+    private fun showLaunchSplashIfNeeded(savedInstanceState: Bundle?) {
+        if (savedInstanceState != null) {
+            binding.splashOverlay.visibility = View.GONE
+            return
+        }
+
+        val insetsController = WindowCompat.getInsetsController(window, window.decorView)
+        insetsController.isAppearanceLightStatusBars = false
+        binding.splashOverlay.alpha = 1f
+        binding.splashOverlay.visibility = View.VISIBLE
+
+        if (ValueAnimator.areAnimatorsEnabled()) {
+            splashProgressAnimator = ValueAnimator.ofFloat(0f, 1f).apply {
+                duration = 3000L
+                interpolator = LinearInterpolator()
+                addUpdateListener { anim ->
+                    binding.pbSplashProgress.progress = anim.animatedValue as Float
+                }
+                start()
+            }
+        } else {
+            binding.pbSplashProgress.progress = 1f
+        }
+
+        val loadingBase = getString(R.string.splash_loading)
+        val dotStart = loadingBase.length - 3
+        splashDotsJob?.cancel()
+        splashDotsJob = lifecycleScope.launch {
+            var visibleDots = 0
+            while (true) {
+                val span = SpannableString(loadingBase)
+                if (visibleDots < 3) {
+                    span.setSpan(
+                        ForegroundColorSpan(Color.TRANSPARENT),
+                        dotStart + visibleDots,
+                        loadingBase.length,
+                        Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+                    )
+                }
+                binding.tvSplashLoading.text = span
+                visibleDots = (visibleDots + 1) % 4
+                delay(250L)
+            }
+        }
+
+        lifecycleScope.launch {
+            delay(3000L)
+            splashDotsJob?.cancel()
+            splashDotsJob = null
+            insetsController.isAppearanceLightStatusBars = true
+            checkAndRequestCameraPermission()
+            if (!ValueAnimator.areAnimatorsEnabled()) {
+                binding.splashOverlay.visibility = View.GONE
+            } else {
+                binding.splashOverlay.animate()
+                    .alpha(0f)
+                    .setDuration(320L)
+                    .withEndAction { binding.splashOverlay.visibility = View.GONE }
+                    .start()
+            }
+        }
     }
 
     private fun applySystemBarInsets() {
@@ -253,7 +337,7 @@ class MainActivity : AppCompatActivity() {
             snapHelper.attachToRecyclerView(this)
 
             post {
-                val itemWidthPx = (76 * resources.displayMetrics.density).toInt()
+                val itemWidthPx = (64 * resources.displayMetrics.density).toInt()
                 val sidePadding = ((width - itemWidthPx) / 2).coerceAtLeast(0)
                 setPadding(sidePadding, 0, sidePadding, 0)
                 val initialPos = carouselAdapter.positionOf(viewModel.uiState.value.activeMode)
@@ -337,13 +421,31 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+        binding.colorInspectCard.setOnClickListener {
+            binding.tvInspectExplanation.visibility =
+                if (binding.tvInspectExplanation.isVisible) View.GONE else View.VISIBLE
+        }
+
         binding.btnImportPhoto.setOnClickListener {
             pickPhotoLauncher.launch(
                 PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
             )
         }
 
+        binding.btnEyeChart.setOnClickListener {
+            if (isSnellenChartActive) {
+                isSnellenChartActive = false
+                WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars = true
+                binding.cameraGlSurfaceView.clearStaticImage()
+                viewModel.setStaticImageMode(false)
+            } else {
+                openSnellenEyeChart()
+            }
+        }
+
         binding.btnExitStaticPhoto.setOnClickListener {
+            isSnellenChartActive = false
+            WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars = true
             binding.cameraGlSurfaceView.clearStaticImage()
             viewModel.setStaticImageMode(false)
         }
@@ -402,15 +504,56 @@ class MainActivity : AppCompatActivity() {
             if (overlayOpen && !isGlPausedForOverlay) {
                 isGlPausedForOverlay = true
                 stopAutoSweepAnimator(persistFraction = true)
-                binding.cameraGlSurfaceView.onPause()
+                captureOverlayBackdropAndPauseGl()
             } else if (!overlayOpen && isGlPausedForOverlay) {
                 isGlPausedForOverlay = false
+                GlassEffectHelper.clearBackdropBlur(binding.ivOverlayBlurBackdrop)
                 binding.cameraGlSurfaceView.onResume()
                 val st = viewModel.uiState.value
                 if (st.isAutoSweepEnabled && st.splitViewEnabled && st.activeMode != VisionMode.NORMAL) {
                     startAutoSweepAnimatorIfNeeded()
                 }
             }
+        }
+    }
+
+    private fun captureOverlayBackdropAndPauseGl() {
+        val surfaceView = binding.cameraGlSurfaceView
+        val w = surfaceView.width
+        val h = surfaceView.height
+        if (w <= 0 || h <= 0) {
+            surfaceView.onPause()
+            return
+        }
+        val bmp = Bitmap.createBitmap(
+            (w / 4).coerceAtLeast(1),
+            (h / 4).coerceAtLeast(1),
+            Bitmap.Config.ARGB_8888
+        )
+        runCatching {
+            PixelCopy.request(
+                surfaceView,
+                bmp,
+                { result ->
+                    if (isDestroyed || isFinishing) {
+                        bmp.recycle()
+                        return@request
+                    }
+                    if (result == PixelCopy.SUCCESS && supportFragmentManager.backStackEntryCount > 0) {
+                        GlassEffectHelper.applyBackdropBlur(binding.ivOverlayBlurBackdrop, bmp)
+                        binding.ivOverlayBlurBackdrop.visibility = View.VISIBLE
+                    } else {
+                        bmp.recycle()
+                    }
+                    if (isGlPausedForOverlay) {
+                        surfaceView.onPause()
+                    }
+                },
+                Handler(Looper.getMainLooper())
+            )
+        }.onFailure {
+            bmp.recycle()
+            surfaceView.onPause()
         }
     }
 
@@ -465,7 +608,20 @@ class MainActivity : AppCompatActivity() {
                         samplePoint = inspectRes?.let { Pair(it.normX, it.normY) }
                     )
 
-                    binding.btnExitStaticPhoto.visibility = if (isStatic) View.VISIBLE else View.GONE
+                    if (!isStatic) {
+                        isSnellenChartActive = false
+                    }
+                    binding.btnExitStaticPhoto.visibility =
+                        if (isStatic && !isSnellenChartActive) View.VISIBLE else View.GONE
+                    binding.btnExitStaticPhoto.setText(R.string.exit_static_photo)
+                    if (isSnellenChartActive) {
+                        binding.btnEyeChart.setColorFilter(
+                            ContextCompat.getColor(this@MainActivity, R.color.butter_yellow),
+                            PorterDuff.Mode.MULTIPLY
+                        )
+                    } else {
+                        binding.btnEyeChart.clearColorFilter()
+                    }
 
                     binding.btnSplitView.alpha = if (state.splitViewEnabled) 1.0f else 0.96f
                     if (state.splitViewEnabled) {
@@ -489,10 +645,10 @@ class MainActivity : AppCompatActivity() {
                     updateColorInspectCard(mode, state.colorInspectEnabled, inspectRes)
 
                     val requestedZoom = ShaderParams.targetFovZoomRatio(mode, state.sliderValue)
-                    val digitalZoom = if (isStatic) {
-                        requestedZoom
-                    } else {
-                        cameraController.applyHybridZoom(requestedZoom)
+                    val digitalZoom = when {
+                        isSnellenChartActive -> 1.0f
+                        isStatic -> requestedZoom
+                        else -> cameraController.applyHybridZoom(requestedZoom)
                     }
                     lastAppliedDigitalZoom = digitalZoom
                     binding.cameraGlSurfaceView.updateVisionState(
@@ -557,7 +713,7 @@ class MainActivity : AppCompatActivity() {
                         lastLoadedThumbPath = null
                         binding.btnThumbnail.setImageResource(R.drawable.ic_photo_placeholder)
                         binding.btnThumbnail.setColorFilter(
-                            ContextCompat.getColor(this@MainActivity, R.color.ink_primary)
+                            ContextCompat.getColor(this@MainActivity, R.color.white)
                         )
                         binding.ivVideoBadge.visibility = View.GONE
                     }
@@ -674,13 +830,8 @@ class MainActivity : AppCompatActivity() {
     private fun stylePresetChip(chip: TextView, selected: Boolean) {
         chip.background = null
         chip.setTextColor(ContextCompat.getColor(this, R.color.white))
-        chip.alpha = if (selected) 1.0f else 0.78f
+        chip.alpha = if (selected) 1.0f else 0.72f
         chip.setTypeface(null, if (selected) Typeface.BOLD else Typeface.NORMAL)
-        chip.paintFlags = if (selected) {
-            chip.paintFlags or Paint.UNDERLINE_TEXT_FLAG
-        } else {
-            chip.paintFlags and Paint.UNDERLINE_TEXT_FLAG.inv()
-        }
         chip.setShadowLayer(4f, 0f, 1.5f, 0xE618181B.toInt())
     }
 
@@ -1061,6 +1212,12 @@ class MainActivity : AppCompatActivity() {
 
         applySwatchColor(binding.viewSwatchHuman, result.humanRgb)
         applySwatchColor(binding.viewSwatchSim, result.simulatedRgb)
+        binding.tvInspectExplanation.text = com.eyesim.visionshift.gl.ColorInspectorCore.explainColorShift(
+            mode = mode,
+            sliderValue = viewModel.uiState.value.sliderValue,
+            humanName = result.humanName,
+            simulatedName = result.simulatedName
+        )
     }
 
     private fun applySwatchColor(view: View, rgbColor: Int) {
@@ -1113,6 +1270,7 @@ class MainActivity : AppCompatActivity() {
 
             withContext(Dispatchers.Main) {
                 if (decoded != null) {
+                    isSnellenChartActive = false
                     viewModel.setStaticImageMode(true)
                     binding.cameraGlSurfaceView.setStaticImage(decoded)
                 } else {
@@ -1122,6 +1280,26 @@ class MainActivity : AppCompatActivity() {
                         Toast.LENGTH_SHORT
                     ).show()
                 }
+            }
+        }
+    }
+
+    private fun openSnellenEyeChart() {
+        val targetW = binding.cameraGlSurfaceView.width.takeIf { it > 0 }
+            ?: resources.displayMetrics.widthPixels
+        val targetH = binding.cameraGlSurfaceView.height.takeIf { it > 0 }
+            ?: resources.displayMetrics.heightPixels
+        lifecycleScope.launch(Dispatchers.Default) {
+            val chartBitmap = SnellenChartGenerator.createChartBitmap(targetW, targetH)
+            withContext(Dispatchers.Main) {
+                if (isDestroyed || isFinishing) {
+                    chartBitmap.recycle()
+                    return@withContext
+                }
+                isSnellenChartActive = true
+                WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars = false
+                viewModel.setStaticImageMode(true)
+                binding.cameraGlSurfaceView.setStaticImage(chartBitmap)
             }
         }
     }

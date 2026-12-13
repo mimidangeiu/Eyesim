@@ -9,8 +9,7 @@ import com.eyesim.visionshift.R
 import com.eyesim.visionshift.data.model.VisionMode
 import com.eyesim.visionshift.databinding.BottomSheetIshiharaQuizBinding
 import com.eyesim.visionshift.ui.camera.CameraViewModel
-import com.google.android.material.bottomsheet.BottomSheetBehavior
-import com.google.android.material.bottomsheet.BottomSheetDialog
+import com.eyesim.visionshift.ui.common.GlassEffectHelper
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 
 /**
@@ -41,15 +40,18 @@ class IshiharaQuizBottomSheet : BottomSheetDialogFragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        (dialog as? BottomSheetDialog)?.behavior?.apply {
-            state = BottomSheetBehavior.STATE_EXPANDED
-            skipCollapsed = true
-        }
+        GlassEffectHelper.applyFrostedGlass(dialog)
+        binding.btnCloseQuizSheet.setOnClickListener { dismiss() }
 
         setupLensChips()
         setupOptionButtons()
         binding.btnQuizRetake.setOnClickListener { resetQuiz() }
         bindCurrentPlate()
+    }
+
+    override fun onStart() {
+        super.onStart()
+        GlassEffectHelper.applyFrostedGlass(dialog)
     }
 
     override fun onDestroyView() {
@@ -97,7 +99,6 @@ class IshiharaQuizBottomSheet : BottomSheetDialogFragment() {
         binding.quizResultContainer.visibility = View.GONE
 
         val plate = plates[currentIndex]
-        binding.tvQuizProgress.text = getString(R.string.quiz_progress_format, currentIndex + 1, plates.size)
         binding.ishiharaPlateView.setPlate(plate)
         binding.chipGroupLensPreview.check(R.id.chipLensNormal)
         binding.ishiharaPlateView.setPreviewFilterType(0)
@@ -124,7 +125,6 @@ class IshiharaQuizBottomSheet : BottomSheetDialogFragment() {
     private fun showResults() {
         binding.quizQuestionContainer.visibility = View.GONE
         binding.quizResultContainer.visibility = View.VISIBLE
-        binding.tvQuizProgress.text = getString(R.string.quiz_done_badge)
 
         val diagnosis = IshiharaQuizCore.evaluateQuiz(answers.toList())
         binding.tvResultScore.text = diagnosis.scoreText

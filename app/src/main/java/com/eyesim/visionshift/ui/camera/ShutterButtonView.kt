@@ -36,11 +36,6 @@ class ShutterButtonView @JvmOverloads constructor(
         style = Paint.Style.STROKE
         strokeWidth = 3.5f * density
     }
-    private val outerBorderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = 0xFF18181B.toInt()
-        style = Paint.Style.STROKE
-        strokeWidth = 6f * density
-    }
     private val progressPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = 0xFFDC2626.toInt()
         style = Paint.Style.STROKE
@@ -153,7 +148,6 @@ class ShutterButtonView @JvmOverloads constructor(
         if (radius <= 0f) return
 
         ringBounds.set(cx - radius, cy - radius, cx + radius, cy + radius)
-        canvas.drawCircle(cx, cy, radius, outerBorderPaint)
         canvas.drawCircle(cx, cy, radius, outerRingPaint)
 
         if (isRecording) {

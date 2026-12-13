@@ -258,6 +258,11 @@ class VisionRenderer(
             fitCenter = fitCenter
         )
         GLES20.glViewport(0, 0, viewportWidth, viewportHeight)
+        if (useStaticImage) {
+            GLES20.glClearColor(17f / 255f, 27f / 255f, 46f / 255f, 1f)
+        } else {
+            GLES20.glClearColor(0f, 0f, 0f, 1f)
+        }
         GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT)
         drawWithOptionalSplit(
             targetWidth = viewportWidth,
@@ -505,6 +510,10 @@ class VisionRenderer(
         splitActive: Boolean
     ): ColorInspectResult? {
         return runCatching {
+            val wideZoom = when (mode) {
+                VisionMode.DOG, VisionMode.CAT, VisionMode.FLY -> eagleDigitalZoom
+                else -> 1.0f
+            }
             val (fboU, fboV) = TransformMath.screenNormToFboCoords(
                 normX = req.normX,
                 normY = req.normY,
@@ -513,7 +522,8 @@ class VisionRenderer(
                 viewportWidth = viewportWidth,
                 viewportHeight = viewportHeight,
                 mirrorHorizontal = mirrorScreen,
-                fitCenter = fitCenter
+                fitCenter = fitCenter,
+                wideZoomFactor = wideZoom
             )
             val fboPxX = (fboU * fbo.width).toInt().coerceIn(0, fbo.width - 1)
             val fboPxY = (fboV * fbo.height).toInt().coerceIn(0, fbo.height - 1)

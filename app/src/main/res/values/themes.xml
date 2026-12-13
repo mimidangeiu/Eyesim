@@ -3,17 +3,26 @@
     <style name="Theme.EyeSim" parent="Theme.Material3.Light.NoActionBar">
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
-        <item name="android:windowBackground">@color/cream_bg</item>
+        <item name="android:windowBackground">@color/splash_bg</item>
         <item name="android:windowLightStatusBar">true</item>
+        <item name="bottomSheetDialogTheme">@style/ThemeOverlay.EyeSim.BottomSheet</item>
+    </style>
+
+    <style name="Theme.EyeSim.Splash" parent="Theme.EyeSim">
+        <item name="android:windowBackground">@color/splash_bg</item>
     </style>
 
     <style name="ThemeOverlay.EyeSim.BottomSheet" parent="ThemeOverlay.Material3.BottomSheetDialog">
         <item name="bottomSheetStyle">@style/Widget.EyeSim.BottomSheet</item>
-        <item name="android:backgroundDimAmount">0.20</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:backgroundDimAmount">0.04</item>
     </style>
 
     <style name="Widget.EyeSim.BottomSheet" parent="Widget.Material3.BottomSheet.Modal">
         <item name="android:background">@android:color/transparent</item>
+        <item name="backgroundTint">@android:color/transparent</item>
+        <item name="android:backgroundTint">@android:color/transparent</item>
+        <item name="android:elevation">0dp</item>
     </style>
 
     <style name="Widget.EyeSim.SliderTooltip" parent="Widget.Material3.Tooltip">

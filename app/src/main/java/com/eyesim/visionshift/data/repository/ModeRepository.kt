@@ -35,19 +35,19 @@ object ModeRepository {
 
     fun getPresets(mode: VisionMode): List<VisionPreset> = when (mode) {
         VisionMode.MYOPIA -> listOf(
-            VisionPreset("Mild -1.5D", -1.5f),
-            VisionPreset("Classroom -4.5D", -4.5f),
-            VisionPreset("High -7.5D", -7.5f)
+            VisionPreset("Mild", -1.5f),
+            VisionPreset("Classroom", -4.5f),
+            VisionPreset("High", -7.5f)
         )
         VisionMode.HYPEROPIA -> listOf(
-            VisionPreset("Mild +1.5D", 1.5f),
-            VisionPreset("Reading +3.0D", 3.0f),
-            VisionPreset("High +5.5D", 5.5f)
+            VisionPreset("Mild", 1.5f),
+            VisionPreset("Reading", 3.0f),
+            VisionPreset("High", 5.5f)
         )
         VisionMode.ASTIGMATISM -> listOf(
-            VisionPreset("Mild 1.5D", 1.5f),
-            VisionPreset("Night Glare 3.5D", 3.5f),
-            VisionPreset("Severe 5.0D", 5.0f)
+            VisionPreset("Mild", 1.5f),
+            VisionPreset("Night Glare", 3.5f),
+            VisionPreset("Severe", 5.0f)
         )
         VisionMode.HUMAN_COLORBLIND -> listOf(
             VisionPreset("Deutan", 1f),
@@ -56,31 +56,31 @@ object ModeRepository {
             VisionPreset("Monochrome", 4f)
         )
         VisionMode.GLAUCOMA -> listOf(
-            VisionPreset("Early (Lv 2)", 2f),
-            VisionPreset("Moderate (Lv 3)", 3f),
-            VisionPreset("Severe (Lv 5)", 5f)
+            VisionPreset("Early", 2f),
+            VisionPreset("Moderate", 3f),
+            VisionPreset("Severe", 5f)
         )
         VisionMode.AMD -> listOf(
-            VisionPreset("Early (Lv 1)", 1f),
-            VisionPreset("Distortion (Lv 3)", 3f),
-            VisionPreset("Scotoma (Lv 5)", 5f)
+            VisionPreset("Early", 1f),
+            VisionPreset("Distortion", 3f),
+            VisionPreset("Scotoma", 5f)
         )
         VisionMode.CAT -> listOf(
-            VisionPreset("Dusk 1.5x", 1.5f),
-            VisionPreset("Night 3.0x", 3.0f)
+            VisionPreset("Dusk", 1.5f),
+            VisionPreset("Night", 3.0f)
         )
         VisionMode.FLY -> listOf(
-            VisionPreset("Coarse (16)", 16f),
-            VisionPreset("Medium (26)", 26f),
-            VisionPreset("Dense (42)", 42f)
+            VisionPreset("Coarse", 16f),
+            VisionPreset("Medium", 26f),
+            VisionPreset("Dense", 42f)
         )
         VisionMode.EAGLE -> listOf(
-            VisionPreset("Scout 3.0x", 3.0f),
-            VisionPreset("Hunt 6.5x", 6.5f)
+            VisionPreset("Scout", 3.0f),
+            VisionPreset("Hunt", 6.5f)
         )
         VisionMode.SNAKE -> listOf(
-            VisionPreset("Standard 2.0x", 2.0f),
-            VisionPreset("High Heat 3.0x", 3.0f)
+            VisionPreset("Standard", 2.0f),
+            VisionPreset("High Heat", 3.0f)
         )
         VisionMode.NORMAL, VisionMode.DOG -> emptyList()
     }

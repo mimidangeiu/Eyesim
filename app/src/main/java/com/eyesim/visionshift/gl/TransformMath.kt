@@ -80,9 +80,26 @@ object TransformMath {
     }
 
     /**
+     * Mirrors ShaderProgram.WIDE_FOV_GLSL_FN so CPU coordinate mapping stays aligned
+     * with wide-angle shaders (Dog, Cat, Fly).
+     */
+    fun applyWideFov(u: Float, v: Float, wideZoom: Float): Pair<Float, Float> {
+        if (wideZoom >= 0.995f) return Pair(u.coerceIn(0f, 1f), v.coerceIn(0f, 1f))
+        val k = (1.0f - wideZoom).coerceIn(0.0f, 0.45f) * 0.48f
+        val px = u - 0.5f
+        val py = v - 0.5f
+        val r2 = (px * px + py * py) * 2.0f
+        val factor = 1.0f - k * (1.0f - r2)
+        return Pair(
+            (0.5f + px * factor).coerceIn(0f, 1f),
+            (0.5f + py * factor).coerceIn(0f, 1f)
+        )
+    }
+
+    /**
      * Maps normalized screen touch coordinates [normX, normY] (top-left origin)
      * back to normalized FBO UV coordinates [0..1] (bottom-left GL origin),
-     * accounting for crop/fit scale and horizontal mirroring.
+     * accounting for crop/fit scale, horizontal mirroring, and optional wide-FOV warp.
      */
     fun screenNormToFboCoords(
         normX: Float,
@@ -92,7 +109,8 @@ object TransformMath {
         viewportWidth: Int,
         viewportHeight: Int,
         mirrorHorizontal: Boolean,
-        fitCenter: Boolean = false
+        fitCenter: Boolean = false,
+        wideZoomFactor: Float = 1.0f
     ): Pair<Float, Float> {
         val scale = if (fitCenter) {
             computeFitCenterScale(contentWidth, contentHeight, viewportWidth, viewportHeight)
@@ -108,6 +126,6 @@ object TransformMath {
         val quadY = ndcY / sy
         val u = ((quadX + 1f) * 0.5f).coerceIn(0f, 1f)
         val v = ((quadY + 1f) * 0.5f).coerceIn(0f, 1f)
-        return Pair(u, v)
+        return applyWideFov(u, v, wideZoomFactor)
     }
 }
